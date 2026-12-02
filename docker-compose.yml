@@ -1,0 +1,76 @@
+services:
+  eventos-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eventos
+      POSTGRES_PASSWORD: eventos123
+      POSTGRES_DB: eventos_db
+    volumes:
+      - eventos-data:/var/lib/postgresql/data
+    networks: [eventos-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventos -d eventos_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  eventos-service:
+    build: ./eventos-service
+    environment:
+      PORT: 3000
+      DB_HOST: eventos-db
+      DB_PORT: 5432
+      DB_USER: eventos
+      DB_PASSWORD: eventos123
+      DB_NAME: eventos_db
+    ports:
+      - "3001:3000"
+    depends_on:
+      eventos-db:
+        condition: service_healthy
+    networks: [eventos-net, servicios-net]
+    restart: unless-stopped
+
+  inscripciones-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inscripciones
+      POSTGRES_PASSWORD: inscripciones123
+      POSTGRES_DB: inscripciones_db
+    volumes:
+      - inscripciones-data:/var/lib/postgresql/data
+    networks: [inscripciones-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inscripciones -d inscripciones_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  inscripciones-service:
+    build: ./inscripciones-service
+    environment:
+      PORT: 3000
+      DB_HOST: inscripciones-db
+      DB_PORT: 5432
+      DB_USER: inscripciones
+      DB_PASSWORD: inscripciones123
+      DB_NAME: inscripciones_db
+      EVENTOS_URL: http://eventos-service:3000
+    ports:
+      - "3002:3000"
+    depends_on:
+      inscripciones-db:
+        condition: service_healthy
+      eventos-service:
+        condition: service_started
+    networks: [inscripciones-net, servicios-net]
+    restart: unless-stopped
+
+networks:
+  eventos-net:
+  inscripciones-net:
+  servicios-net:
+
+volumes:
+  eventos-data:
+  inscripciones-data:

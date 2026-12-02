@@ -1,0 +1,74 @@
+@eventos = http://localhost:3001
+@inscripciones = http://localhost:3002
+
+### Salud de los servicios
+GET {{eventos}}/health
+
+###
+GET {{inscripciones}}/health
+
+### Crear evento
+POST {{eventos}}/eventos
+Content-Type: application/json
+
+{
+  "nombre": "Yoga al aire libre",
+  "descripcion": "Sesión guiada para estudiantes",
+  "lugar": "Cancha principal",
+  "fecha": "2026-12-20T08:00:00-05:00",
+  "cupo_total": 2
+}
+
+### Listar eventos
+GET {{eventos}}/eventos
+
+### Eventos con cupo disponible
+GET {{eventos}}/eventos?disponibles=true
+
+### Actualizar cupo del evento
+PUT {{eventos}}/eventos/1
+Content-Type: application/json
+
+{ "cupo_total": 3 }
+
+### Inscribir estudiante
+POST {{inscripciones}}/inscripciones
+Content-Type: application/json
+
+{
+  "estudiante_id": "1001",
+  "nombre_estudiante": "Ana Gómez",
+  "correo": "ana@uni.edu",
+  "evento_id": 1
+}
+
+### Inscripción duplicada (409)
+POST {{inscripciones}}/inscripciones
+Content-Type: application/json
+
+{
+  "estudiante_id": "1001",
+  "nombre_estudiante": "Ana Gómez",
+  "correo": "ana@uni.edu",
+  "evento_id": 1
+}
+
+### Evento inexistente (404)
+POST {{inscripciones}}/inscripciones
+Content-Type: application/json
+
+{
+  "estudiante_id": "1002",
+  "nombre_estudiante": "Luis Pérez",
+  "correo": "luis@uni.edu",
+  "evento_id": 999
+}
+
+### Inscripciones de un evento
+GET {{inscripciones}}/inscripciones?evento_id=1&estado=ACTIVA
+
+### Detalle de inscripción (incluye el evento)
+GET {{inscripciones}}/inscripciones/1
+
+### Cancelar inscripción
+DELETE {{inscripciones}}/inscripciones/1
